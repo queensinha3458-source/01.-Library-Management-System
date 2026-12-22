@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LibraFlow — Library Management System</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">LF</div>
+        <div>
+          <h2>LibraFlow</h2>
+          <span>Library Manager</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-tab="dashboard">
+          <span>📊</span> Dashboard
+        </button>
+        <button class="nav-btn" data-tab="books">
+          <span>📚</span> Books
+        </button>
+        <button class="nav-btn" data-tab="students">
+          <span>👥</span> Students
+        </button>
+        <button class="nav-btn" data-tab="issue">
+          <span>🔄</span> Issue & Return
+        </button>
+        <button class="nav-btn" data-tab="history">
+          <span>🕒</span> History
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="themeToggle" class="btn btn-outline full-width">🌙 Dark Mode</button>
+        <button id="resetDemoBtn" class="btn btn-danger-outline full-width">↺ Reset Demo Data</button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggle" class="icon-btn mobile-only" aria-label="Toggle Menu">☰</button>
+          <h1 id="pageTitle">Dashboard</h1>
+        </div>
+        <div class="topbar-actions">
+          <button id="exportJsonBtn" class="btn btn-outline">⬇ Export JSON</button>
+          <label class="btn btn-outline file-label">
+            ⬆ Import JSON
+            <input type="file" id="importJsonInput" accept="application/json" hidden />
+          </label>
+          <button id="quickIssueBtn" class="btn btn-primary">+ Issue Book</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Dashboard Section -->
+        <section id="tab-dashboard" class="tab-section active">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Total Books</div>
+              <div class="stat-value" id="statTotalBooks">0</div>
+              <div class="stat-sub" id="statTotalTitles">0 titles</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Available Books</div>
+              <div class="stat-value success" id="statAvailableBooks">0</div>
+              <div class="stat-sub">Ready to issue</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Issued Books</div>
+              <div class="stat-value warning" id="statIssuedBooks">0</div>
+              <div class="stat-sub" id="statOverdueBooks">0 overdue</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Total Students</div>
+              <div class="stat-value primary" id="statTotalStudents">0</div>
+              <div class="stat-sub">Registered members</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Recent Transactions</h3>
+              <button class="btn btn-sm btn-outline" data-goto="history">View All</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Book</th>
+                    <th>Student</th>
+                    <th>Issue Date</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recentTransactionsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Books Section -->
+        <section id="tab-books" class="tab-section">
+          <div class="toolbar">
+            <input type="text" id="bookSearch" class="input" placeholder="Search by title, author, or category..." />
+            <select id="bookCategoryFilter" class="input select-sm">
+              <option value="">All Categories</option>
+            </select>
+            <button id="openAddBookModal" class="btn btn-primary">+ Add Book</button>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Author</th>
+                    <th>Category</th>
+                    <th>Total</th>
+                    <th>Available</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="booksTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Students Section -->
+        <section id="tab-students" class="tab-section">
+          <div class="toolbar">
+            <input type="text" id="studentSearch" class="input" placeholder="Search by name, student ID, or email..." />
+            <button id="openAddStudentModal" class="btn btn-primary">+ Add Student</button>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Student ID</th>
+                    <th>Name</th>
+                    <th>Email / Phone</th>
+                    <th>Active Loans</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="studentsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Issue & Return Section -->
+        <section id="tab-issue" class="tab-section">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>Issue a Book</h3>
+              </div>
+              <form id="issueForm" class="form-stack">
+                <label>
+                  <span>Select Book</span>
+                  <select id="issueBookSelect" class="input" required></select>
+                </label>
+                <label>
+                  <span>Select Student</span>
+                  <select id="issueStudentSelect" class="input" required></select>
+                </label>
+                <div class="form-row">
+                  <label>
+                    <span>Issue Date</span>
+                    <input type="date" id="issueDateInput" class="input" required />
+                  </label>
+                  <label>
+                    <span>Due Date</span>
+                    <input type="date" id="dueDateInput" class="input" required />
+                  </label>
+                </div>
+                <button type="submit" class="btn btn-primary">Confirm Issue</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Active Issued Books</h3>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Book</th>
+                      <th>Student</th>
+                      <th>Due Date</th>
+                      <th>Fine</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="activeLoansBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- History Section -->
+        <section id="tab-history" class="tab-section">
+          <div class="toolbar">
+            <input type="text" id="historySearch" class="input" placeholder="Search transactions..." />
+            <select id="historyStatusFilter" class="input select-sm">
+              <option value="">All Status</option>
+              <option value="Issued">Issued</option>
+              <option value="Overdue">Overdue</option>
+              <option value="Returned">Returned</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Book</th>
+                    <th>Student</th>
+                    <th>Issue Date</th>
+                    <th>Due Date</th>
+                    <th>Return Date</th>
+                    <th>Fine</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Book Modal -->
+  <div class="modal-backdrop" id="bookModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="bookModalTitle">Add Book</h3>
+        <button class="icon-btn" data-close="bookModal">✕</button>
+      </div>
+      <form id="bookForm" class="form-stack">
+        <input type="hidden" id="bookIdInput" />
+        <label>
+          <span>Title</span>
+          <input type="text" id="bookTitleInput" class="input" required />
+        </label>
+        <label>
+          <span>Author</span>
+          <input type="text" id="bookAuthorInput" class="input" required />
+        </label>
+        <div class="form-row">
+          <label>
+            <span>Category</span>
+            <input type="text" id="bookCategoryInput" class="input" placeholder="e.g. Programming" required />
+          </label>
+          <label>
+            <span>Quantity</span>
+            <input type="number" id="bookQtyInput" class="input" min="1" value="1" required />
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="bookModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Book</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Student Modal -->
+  <div class="modal-backdrop" id="studentModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="studentModalTitle">Add Student</h3>
+        <button class="icon-btn" data-close="studentModal">✕</button>
+      </div>
+      <form id="studentForm" class="form-stack">
+        <input type="hidden" id="studentDocIdInput" />
+        <label>
+          <span>Student ID</span>
+          <input type="text" id="studentCodeInput" class="input" placeholder="e.g. STU-101" required />
+        </label>
+        <label>
+          <span>Full Name</span>
+          <input type="text" id="studentNameInput" class="input" required />
+        </label>
+        <label>
+          <span>Email or Phone</span>
+          <input type="text" id="studentContactInput" class="input" required />
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="studentModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
